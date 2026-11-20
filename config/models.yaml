@@ -1,0 +1,51 @@
+# Mouse visual-cortex layer-5 all-active models from the Allen Cell Types Database.
+# The pair matches species, area, layer, model class, and the reported
+# 1-second rheobase. The contrast is dendritic morphology: spiny versus aspiny.
+model_class: Biophysical - all active
+species: Mus musculus
+area: VISp
+layer: "5"
+reported_rheobase_pA: 190
+
+# Current-clamp settings used by the firing check. NEURON takes amplitude in nA.
+firing_check:
+  delay_ms: 100
+  duration_ms: 1000
+  stop_ms: 1200
+  amplitudes_nA: [0.3, 0.4, 0.5, 0.7]
+  # Model spike peaks sit near 0 mV, so a threshold of 0 mV misses them.
+  spike_threshold_mV: -20
+
+primary:
+  spiny:
+    role: excitatory pyramidal comparison cell
+    neuronal_model_id: 497232312
+    specimen_id: 485574832
+    line_name: Rbp4-Cre_KL100
+    dendrite_type: spiny
+    apical: intact
+    reconstruction: dendrite-only
+    reported_rheobase_pA: 190
+    # Sweep 54 is the long-square current used to fit this model: 230 pA, 8 recorded spikes.
+    comparison_sweep: 54
+    url: https://celltypes.brain-map.org/mouse/experiment/electrophysiology/485574832
+  aspiny:
+    role: inhibitory interneuron comparison cell
+    neuronal_model_id: 497233271
+    specimen_id: 396608557
+    line_name: Pvalb-IRES-Cre
+    dendrite_type: aspiny
+    apical: NA
+    reconstruction: full
+    reported_rheobase_pA: 190
+    url: https://celltypes.brain-map.org/mouse/experiment/electrophysiology/396608557
+
+backups:
+  - neuronal_model_id: 497233049
+    specimen_id: 471129934
+    line_name: Rbp4-Cre_KL100
+    note: replacement spiny cell if the primary model package fails
+  - neuronal_model_id: 497233075
+    specimen_id: 471077857
+    line_name: Pvalb-IRES-Cre
+    note: replacement aspiny cell if the primary model package fails

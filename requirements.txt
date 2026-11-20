@@ -1,0 +1,5 @@
+# NEURON 9 compiles Allen channel files as C++ and rejects these older .mod files.
+neuron==8.2.6
+allensdk==2.16.2
+ipykernel
+pyyaml
