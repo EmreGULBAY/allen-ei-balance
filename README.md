@@ -14,6 +14,7 @@ sudo apt install -y python3.10-venv python3-dev build-essential
 bash scripts/setup_environment.sh
 source "$HOME/.venvs/allen-neuro/bin/activate"
 ```
+
 ## Reproduce the current analysis
 
 From the repository root, with the environment active:
@@ -34,9 +35,48 @@ python scripts/compare_model_to_recording.py rbp4
 
 Compile each model before simulating it. Simulate the two cells in separate commands. NEURON loads the compiled channels from the model directory, so the cells do not share one Python process.
 
-`simulate` injects 300, 400, 500, and 700 pA into the soma for 1 second. Current-clamp amplitude inside NEURON is nanoamps; the scripts convert from the values in `config/models.yaml`. A spike is a crossing of −20 mV. These model traces peak near 0 mV, so a threshold at 0 mV misses spikes whose upstroke is still several hundred millivolts per millisecond.
+`simulate` injects the currents listed in `firing_check.amplitudes_nA` into the soma. That list is shared by both cells, so change it to the list for the cell you are checking. Current-clamp amplitude inside NEURON is nanoamps: `0.210` is 210 pA. The pulse waits 100 ms, lasts 1 second, and the run stops at 1200 ms. Each current calls `finitialize` before it starts. A spike is a crossing of −20 mV. These model traces peak near 0 mV, so a threshold at 0 mV misses spikes whose upstroke is still several hundred millivolts per millisecond.
 
 `compare_model_to_recording.py` replays Rbp4 sweep 54, the 230 pA long-square sweep used to fit that model. The recorded current is used as-is, including the baseline and the brief electrode test pulse. The fit file's junction potential is −14 mV. The script subtracts it from the model voltage before counting spikes and plotting, which puts the model in the recording's voltage frame. The figure is written to `results/recordings/rbp4_sweep54_comparison.png`. On the reference run the recording has 8 spikes and the model has 7. The recorded spikes reach about +40 mV. The model spikes are much shorter.
+
+## Rheobase
+
+Rheobase here is the smallest 1-second somatic current that produces at least one spike. Both models use the pulse and the −20 mV rule above. The reported experimental rheobase of both recorded cells is 190 pA. The model estimates are stored in `config/models.yaml` as `model_rheobase_pA`: 210 pA for Rbp4 and 279 pA for Pvalb. The commands below rebuild the 1 pA searches and the confirmation figures.
+
+For Rbp4, set the shared amplitude list to the 201–210 pA steps:
+
+```yaml
+amplitudes_nA: [0.201, 0.202, 0.203, 0.204, 0.205, 0.206, 0.207, 0.208, 0.209, 0.210]
+```
+
+```bash
+python scripts/check_model_firing.py simulate rbp4
+```
+
+On the reference run, 201–209 pA produce 0 spikes and 210 pA produces 1 spike. The coarser runs that found this interval were 200, 240, 280, and 300 pA (0, 8, 12, and 14 spikes), then 210, 220, 230, and 240 pA (1, 4, 7, and 8 spikes).
+
+For Pvalb, set the list to the 261–280 pA steps. This is the list currently saved in `config/models.yaml`:
+
+```yaml
+amplitudes_nA: [0.261, 0.262, 0.263, 0.264, 0.265, 0.266, 0.267, 0.268, 0.269, 0.270, 0.271, 0.272, 0.273, 0.274, 0.275, 0.276, 0.277, 0.278, 0.279, 0.280]
+```
+
+```bash
+python scripts/check_model_firing.py simulate pvalb
+```
+
+On the reference run, 261–278 pA produce 0 spikes, and 279 pA and 280 pA produce 1 spike each. The coarser run was 200, 240, 260, 280, and 300 pA (0, 0, 0, 1, and 1 spike). The SWC warning about more than one tree, and the warning that this cell has no apical dendrite, are expected for this reconstruction.
+
+The confirmation figures do not use the amplitude list. They read `model_rheobase_pA` and plot that current beside the current 1 pA below it:
+
+```bash
+python scripts/plot_rheobase_confirmation.py rbp4
+python scripts/plot_rheobase_confirmation.py pvalb
+```
+
+The figures are `results/rheobase/rbp4_confirmation.png` and `results/rheobase/pvalb_confirmation.png`. Rbp4's single spike comes late in the 210 pA pulse. Pvalb's single spike comes just after the 279 pA pulse begins.
+
+The extra current relative to the recorded 190 pA is a difference between the released model and the recorded cell. Allen's input resistances are 96.9 MΩ for the Rbp4 cell and 178.9 MΩ for the Pvalb cell. At 200 pA both models rise about 16 mV, which is about 80 MΩ, so both released models are leakier than the recorded cells. Pvalb is much leakier relative to its recording, and its rheobase gap is larger. The recorded Rbp4 long-square pulses used for this comparison have a 0 pA baseline: a sweep labeled 190 pA plateaus at 190 pA.
 
 To inspect the whole catalog that led to this pair:
 
@@ -57,5 +97,6 @@ That writes `data/selection/mouse_biophysical_candidates.csv`. Every all-active 
 | `scripts/download_experiment.py` | Download the NWB recording named by the model manifest |
 | `scripts/list_experiment_sweeps.py` | Summarize stimulus types, currents, and recorded spike counts |
 | `scripts/compare_model_to_recording.py` | Replay one recorded sweep and save the overlay |
+| `scripts/plot_rheobase_confirmation.py` | Plot the silent step and the first spiking step |
 
 `data/` and `results/` are local outputs.

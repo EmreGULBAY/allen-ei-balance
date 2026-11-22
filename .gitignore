@@ -179,5 +179,5 @@ pyrightconfig.json
 *.nwb
 **/x86_64/
 **/arm64/
-
+notes.txt
 # End of https://www.toptal.com/developers/gitignore/api/python

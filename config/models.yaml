@@ -12,7 +12,7 @@ firing_check:
   delay_ms: 100
   duration_ms: 1000
   stop_ms: 1200
-  amplitudes_nA: [0.3, 0.4, 0.5, 0.7]
+  amplitudes_nA: [0.261, 0.262, 0.263, 0.264, 0.265, 0.266, 0.267, 0.268, 0.269, 0.270, 0.271, 0.272, 0.273, 0.274, 0.275, 0.276, 0.277, 0.278, 0.279, 0.280]
   # Model spike peaks sit near 0 mV, so a threshold of 0 mV misses them.
   spike_threshold_mV: -20
 
@@ -26,6 +26,8 @@ primary:
     apical: intact
     reconstruction: dendrite-only
     reported_rheobase_pA: 190
+    # Smallest 1 s current that fired this model: 209 pA silent, 210 pA one spike.
+    model_rheobase_pA: 210
     # Sweep 54 is the long-square current used to fit this model: 230 pA, 8 recorded spikes.
     comparison_sweep: 54
     url: https://celltypes.brain-map.org/mouse/experiment/electrophysiology/485574832
@@ -38,6 +40,8 @@ primary:
     apical: NA
     reconstruction: full
     reported_rheobase_pA: 190
+    # Smallest 1 s current that fired this model: 278 pA silent, 279 pA one spike.
+    model_rheobase_pA: 279
     url: https://celltypes.brain-map.org/mouse/experiment/electrophysiology/396608557
 
 backups:
