@@ -15,6 +15,6 @@ ei_balance:
   excitatory_reversal_mV: 0
   inhibitory_reversal_mV: -75
   # 0.2 already fired with this weight, so the grid starts at no excitation.
-  excitatory_fraction: [0.0, 0.1, 0.2, 0.5, 0.8]
+  excitatory_fraction: [0.0, 0.1, 0.2, 0.5, 0.8, 1.0]
   seeds: [1, 2, 3]
   spike_threshold_mV: -20
