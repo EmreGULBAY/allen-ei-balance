@@ -1,0 +1,20 @@
+# Conductance-based excitation/inhibition pilot.
+# The only balance variable is excitatory_fraction. Total event count, event
+# times, synaptic weight, kinetics, and reversal potentials stay fixed.
+# NEURON synaptic weight is microsiemens. 0.001 uS is 1 nS.
+ei_balance:
+  delay_ms: 100
+  duration_ms: 1000
+  stop_ms: 1200
+  total_rate_hz: 100
+  # 0.0005 uS moved the soma by about 1 mV. 0.02 uS is the first weight
+  # large enough to ask whether balance can cross spike threshold.
+  weight_uS: 0.02
+  tau_rise_ms: 0.2
+  tau_decay_ms: 2.0
+  excitatory_reversal_mV: 0
+  inhibitory_reversal_mV: -75
+  # 0.2 already fired with this weight, so the grid starts at no excitation.
+  excitatory_fraction: [0.0, 0.1, 0.2, 0.5, 0.8, 1.0]
+  seeds: [1, 2, 3]
+  spike_threshold_mV: -20
