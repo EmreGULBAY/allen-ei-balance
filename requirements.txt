@@ -1,5 +1,9 @@
+# Requires Python 3.8-3.11. allensdk 2.16.2 pins pandas==1.5.3, numpy<1.24 and
+# scipy<1.11, which have no wheels for Python 3.12+.
 # NEURON 9 compiles Allen channel files as C++ and rejects these older .mod files.
 neuron==8.2.6
 allensdk==2.16.2
-ipykernel
-pyyaml
+numpy<1.24
+matplotlib
+ipykernel==6.29.5
+pyyaml==6.0.2

@@ -8,13 +8,40 @@ Downloaded morphologies, channel files, NWB recordings, compiled mechanisms, and
 
 Use Linux, or Ubuntu under WSL on Windows. NEURON has to compile the Allen `.mod` files, and NEURON 9 rejects them, so the environment pins NEURON 8.2.6.
 
+The environment needs Python 3.10 or 3.11. NEURON 8.2.6 and AllenSDK 2.16.2 (through its pins on pandas, numpy, and scipy) do not install on Python 3.12 or newer. The setup script looks for `python3.10`, then `python3.11`, and stops if it finds neither.
+
+On Ubuntu 22.04, Python 3.10 is the system Python:
+
 ```bash
 sudo apt update
-sudo apt install -y python3.10-venv python3-dev build-essential
+sudo apt install -y python3.10-venv python3.10-dev build-essential
 bash scripts/setup_environment.sh
 source "$HOME/.venvs/allen-neuro/bin/activate"
 ```
 
+On Ubuntu 24.04 and later, the default Python is too new. Install 3.10 from the deadsnakes PPA first:
+
+```bash
+sudo add-apt-repository -y ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install -y python3.10 python3.10-venv python3.10-dev build-essential
+bash scripts/setup_environment.sh
+```
+
+On Debian and other non-Ubuntu distributions, which do not package Python 3.10 or 3.11, install one into your home folder with [uv](https://docs.astral.sh/uv/). This leaves the system Python untouched:
+
+```bash
+sudo apt install -y build-essential
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source "$HOME/.local/bin/env"
+uv python install 3.10
+PYTHON="$(uv python find 3.10)" bash scripts/setup_environment.sh
+source "$HOME/.venvs/allen-neuro/bin/activate"
+```
+
+`build-essential` provides the C compiler NEURON uses to compile the `.mod` files. It does not lift the NEURON 8.2.6 or Python version limits.
+
+To use a specific interpreter, set `PYTHON`, for example `PYTHON=/opt/python3.11/bin/python3.11 bash scripts/setup_environment.sh`.
 ## Reproduce the current analysis
 
 From the repository root, with the environment active:
