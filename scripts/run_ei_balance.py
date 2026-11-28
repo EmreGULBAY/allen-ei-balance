@@ -16,6 +16,7 @@ Pvalb model has no apical dendrite.
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 
 import matplotlib
@@ -154,6 +155,39 @@ def simulate(name: str) -> list[dict]:
     return rows
 
 
+def save_counts(name: str, rows: list[dict]) -> None:
+    destination = RESULTS_DIR / "ei"
+    destination.mkdir(parents=True, exist_ok=True)
+    path = destination / f"{name}_counts.csv"
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=[
+                "seed",
+                "excitatory_fraction",
+                "excitatory_events",
+                "inhibitory_events",
+                "spikes",
+                "first_spike_ms",
+                "peak_mV",
+            ],
+        )
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(
+                {
+                    "seed": row["seed"],
+                    "excitatory_fraction": row["fraction"],
+                    "excitatory_events": row["excitatory_events"],
+                    "inhibitory_events": row["inhibitory_events"],
+                    "spikes": row["spikes"],
+                    "first_spike_ms": "" if row["first_spike_ms"] is None else f"{row['first_spike_ms']:.1f}",
+                    "peak_mV": f"{row['peak_mV']:.2f}",
+                }
+            )
+    print(f"Wrote {path}", flush=True)
+
+
 def save_figure(name: str, rows: list[dict]) -> None:
     threshold = load_experiment()["spike_threshold_mV"]
     destination = RESULTS_DIR / "ei"
@@ -188,7 +222,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cell", choices=["rbp4", "pvalb"])
     args = parser.parse_args()
-    save_figure(args.cell, simulate(args.cell))
+    rows = simulate(args.cell)
+    save_counts(args.cell, rows)
+    save_figure(args.cell, rows)
 
 
 if __name__ == "__main__":
