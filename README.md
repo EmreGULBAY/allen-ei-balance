@@ -105,6 +105,40 @@ The figures are `results/rheobase/rbp4_confirmation.png` and `results/rheobase/p
 
 The extra current relative to the recorded 190 pA is a difference between the released model and the recorded cell. Allen's input resistances are 96.9 MΩ for the Rbp4 cell and 178.9 MΩ for the Pvalb cell. At 200 pA both models rise about 16 mV, which is about 80 MΩ, so both released models are leakier than the recorded cells. Pvalb is much leakier relative to its recording, and its rheobase gap is larger. The recorded Rbp4 long-square pulses used for this comparison have a 0 pA baseline: a sweep labeled 190 pA plateaus at 190 pA.
 
+## Excitation and inhibition
+
+Both cells receive the same synaptic protocol. Two conductance synapses sit on the soma. Excitation reverses at 0 mV and inhibition at −75 mV. Both use a 0.2 ms rise, a 2.0 ms decay, and a 0.02 µS peak conductance. A smaller weight, 0.0005 µS, moved the Rbp4 voltage by about 1 mV and is not part of the reported result. One seeded pool of about 100 events in one second is split between the synapses. The excitatory share is 0, 10, 20, 50, 80, or 100 percent. Seeds 1, 2, and 3 repeat that split. Because the barrage lasts one second, the spike count is also the firing rate in spikes per second.
+
+```bash
+python scripts/run_ei_balance.py rbp4
+python scripts/run_ei_balance.py pvalb
+python scripts/plot_ei_summary.py
+```
+
+`run_ei_balance.py` writes `results/ei/rbp4_counts.csv` and `results/ei/pvalb_counts.csv`. `plot_ei_summary.py` reads those files, redraws `results/ei/spike_count_summary.png`, and writes `results/ei/spike_count_summary.csv`. It does not run NEURON, and the spike counts are not typed into the script. On the reference run the mean and the lowest-to-highest seed are:
+
+| Excitatory share | Rbp4 | Pvalb |
+|---:|---|---|
+| 0% | 0 (0–0) | 0 (0–0) |
+| 10% | 4.33 (3–5) | 7.00 (4–10) |
+| 20% | 5.67 (4–7) | 15.00 (11–18) |
+| 50% | 14.00 (13–15) | 39.67 (38–42) |
+| 80% | 26.00 (22–30) | 64.33 (61–69) |
+| 100% | 33.33 (30–36) | 76.00 (71–79) |
+
+In every seed, and at every share above 0%, the Pvalb model fires more than the Rbp4 model. The pooled ranges overlap only at 10%. From 20% upward they are separate. Each seed draws its own event count, so 100% means every event in that seed is excitatory.
+
+## Figures
+
+| Result | File |
+|---|---|
+| Rbp4 rheobase, 209 pA silent and 210 pA one spike | `results/rheobase/rbp4_confirmation.png` |
+| Pvalb rheobase, 278 pA silent and 279 pA one spike | `results/rheobase/pvalb_confirmation.png` |
+| Rbp4 sweep 54, 8 recorded spikes and 7 model spikes | `results/day2/rbp4_sweep54_comparison.png` |
+| E/I spike-count summary | `results/ei/spike_count_summary.png` |
+
+The per-seed voltage traces in `results/ei/` show the raw barrages. The summary table is the result to report.
+
 To inspect the whole catalog that led to this pair:
 
 ```bash
@@ -125,5 +159,8 @@ That writes `data/selection/mouse_biophysical_candidates.csv`. Every all-active 
 | `scripts/list_experiment_sweeps.py` | Summarize stimulus types, currents, and recorded spike counts |
 | `scripts/compare_model_to_recording.py` | Replay one recorded sweep and save the overlay |
 | `scripts/plot_rheobase_confirmation.py` | Plot the silent step and the first spiking step |
+| `config/experiment.yaml` | Synaptic weight, reversals, event rate, E/I fractions, and seeds |
+| `scripts/run_ei_balance.py` | Replay one event pool at several excitation fractions |
+| `scripts/plot_ei_summary.py` | Plot the three-seed spike counts and write their summary table |
 
 `data/` and `results/` are local outputs.

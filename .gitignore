@@ -180,5 +180,4 @@ pyrightconfig.json
 **/x86_64/
 **/arm64/
 notes.txt
-plot_ei_summary.py
 # End of https://www.toptal.com/developers/gitignore/api/python
