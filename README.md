@@ -132,10 +132,26 @@ In every seed, and at every share above 0%, the Pvalb model fires more than the 
 
 | Result | File |
 |---|---|
-| Rbp4 rheobase, 209 pA silent and 210 pA one spike | `results/rheobase/rbp4_confirmation.png` |
-| Pvalb rheobase, 278 pA silent and 279 pA one spike | `results/rheobase/pvalb_confirmation.png` |
-| Rbp4 sweep 54, 8 recorded spikes and 7 model spikes | `results/day2/rbp4_sweep54_comparison.png` |
-| E/I spike-count summary | `results/ei/spike_count_summary.png` |
+| Rbp4 rheobase, 209 pA silent and 210 pA one spike | `docs/figures/rbp4_rheobase.png` |
+| Pvalb rheobase, 278 pA silent and 279 pA one spike | `docs/figures/pvalb_rheobase.png` |
+| Rbp4 sweep 54, 8 recorded spikes and 7 model spikes | `docs/figures/rbp4_sweep54_comparison.png` |
+| E/I spike-count summary | `docs/figures/ei_spike_count_summary.png` |
+
+### E/I balance
+
+The points are individual seeds, the lines are three-seed means, and the shaded regions show the minimum-to-maximum seed range.
+
+![E/I spike-count summary](docs/figures/ei_spike_count_summary.png)
+
+### Rheobase confirmation
+
+![Rbp4 rheobase confirmation](docs/figures/rbp4_rheobase.png)
+
+![Pvalb rheobase confirmation](docs/figures/pvalb_rheobase.png)
+
+### Recorded and modeled Allen response
+
+![Rbp4 sweep 54 comparison](docs/figures/rbp4_sweep54_comparison.png)
 
 The per-seed voltage traces in `results/ei/` show the raw barrages. The summary table is the result to report.
 
@@ -162,5 +178,6 @@ That writes `data/selection/mouse_biophysical_candidates.csv`. Every all-active 
 | `config/experiment.yaml` | Synaptic weight, reversals, event rate, E/I fractions, and seeds |
 | `scripts/run_ei_balance.py` | Replay one event pool at several excitation fractions |
 | `scripts/plot_ei_summary.py` | Plot the three-seed spike counts and write their summary table |
+| `report/assignment13_report.md` | Short report answering all five questions |
 
 `data/` and `results/` are local outputs.
