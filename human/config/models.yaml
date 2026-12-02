@@ -1,0 +1,59 @@
+# Human frontal-lobe layer-3 perisomatic models from the Allen Cell Types Database.
+# Both cells are from donor H16.06.007, a 26-year-old man, tumor surgery.
+# They are not the mouse all-active models in config/models.yaml.
+# Allen has no all-active human model and no model from a healthy donor.
+model_class: Biophysical - perisomatic
+species: Homo Sapiens
+area: FroL
+layer: "3"
+donor_name: H16.06.007
+donor_age: 26 yrs
+donor_sex: Male
+donor_disease_state: tumor
+
+# Same scripts as the mouse pair. These paths keep the downloads and figures apart.
+paths:
+  data: data/human
+  results: results/human
+  experiment: human/config/experiment.yaml
+summary_cells: [spiny, aspiny]
+summary_title: "Human E/I balance, saved seeds"
+
+# Same pulse and spike rule as the mouse runs. Current is chosen per cell by
+# find_rheobase.py, so there is no shared amplitude list.
+firing_check:
+  delay_ms: 100
+  duration_ms: 1000
+  stop_ms: 1200
+  spike_threshold_mV: -20
+  dt_ms: 0.025
+
+primary:
+  spiny:
+    role: spiny pyramidal comparison cell
+    neuronal_model_id: 626170583
+    specimen_id: 531526539
+    dendrite_type: spiny
+    apical: intact
+    reconstruction: full
+    reported_rheobase_pA: 170
+    reported_input_resistance_mohm: 100
+    # Smallest 1 s current that fired this model: 128 pA silent, 129 pA one spike.
+    model_rheobase_pA: 129
+    # Sweep 47 is the long-square current named in this model's fit file.
+    comparison_sweep: 47
+    url: https://celltypes.brain-map.org/human/experiment/electrophysiology/531526539
+  aspiny:
+    role: aspiny comparison cell
+    neuronal_model_id: 626170592
+    specimen_id: 531520637
+    dendrite_type: aspiny
+    apical: NA
+    reconstruction: full
+    reported_rheobase_pA: 290
+    reported_input_resistance_mohm: 76
+    # Smallest 1 s current that fired this model: 123 pA silent, 124 pA two spikes.
+    model_rheobase_pA: 124
+    # Sweep 50 is the long-square current named in this model's fit file.
+    comparison_sweep: 50
+    url: https://celltypes.brain-map.org/human/experiment/electrophysiology/531520637

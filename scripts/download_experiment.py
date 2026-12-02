@@ -10,13 +10,15 @@ import argparse
 
 from allensdk.api.queries.biophysical_api import BiophysicalApi
 
-from project_config import cell_record, experiment_path, model_dir
+from project_config import add_config_argument, cell_record, experiment_path, use_config
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cell", choices=["rbp4", "pvalb"])
+    add_config_argument(parser)
+    parser.add_argument("cell")
     args = parser.parse_args()
+    use_config(args.config)
 
     destination = experiment_path(args.cell)
     destination.parent.mkdir(parents=True, exist_ok=True)

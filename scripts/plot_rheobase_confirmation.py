@@ -4,9 +4,9 @@ Run each cell in its own process. NEURON loads the compiled channels from the
 working directory, so rbp4 and pvalb cannot share one Python process.
 
     python scripts/plot_rheobase_confirmation.py rbp4
-    python scripts/plot_rheobase_confirmation.py pvalb
+    NEURO_CONFIG=human/config/models.yaml python scripts/plot_rheobase_confirmation.py spiny
 
-The currents come from model_rheobase_pA in config/models.yaml. The figure
+The currents come from model_rheobase_pA in the selected models.yaml. The figure
 shows that current and the current 1 pA below it, using the same 1 s pulse
 and -20 mV rule as the rheobase search.
 """
@@ -14,38 +14,23 @@ and -20 mV rule as the rheobase search.
 from __future__ import annotations
 
 import argparse
-import os
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from project_config import RESULTS_DIR, cell_record, load_config, model_dir
+from neuron_cell import prepare
+from project_config import add_config_argument, cell_record, load_config, results_dir, use_config
 
 
 def confirmation_traces(name: str) -> tuple[float, list[tuple[float, list[float], list[float], int]]]:
-    directory = model_dir(name)
-    os.chdir(directory)
-
-    from allensdk.model.biophys_sim.config import Config
-    from allensdk.model.biophysical.utils import create_utils
-
     settings = load_config()["firing_check"]
     rheobase_pa = float(cell_record(name)["model_rheobase_pA"])
     # One picoamp below the reported step must be silent for a 1 pA search.
     amplitudes_na = [(rheobase_pa - 1.0) / 1000.0, rheobase_pa / 1000.0]
     threshold = settings["spike_threshold_mV"]
-
-    description = Config().load(str(directory / "manifest.json"))
-    description.update_data({"axon_type": "stub"}, "biophys")
-    description.fix_unary_sections(
-        ["passive", "axon_morph,", "conditions", "fitting"]
-    )
-    utils = create_utils(description)
-    neuron = utils.h
-    utils.generate_morphology(description.manifest.get_path("MORPHOLOGY"))
-    utils.load_cell_parameters()
+    _description, _utils, neuron = prepare(name)
 
     stimulus = neuron.IClamp(neuron.soma[0](0.5))
     stimulus.delay = settings["delay_ms"]
@@ -82,8 +67,10 @@ def confirmation_traces(name: str) -> tuple[float, list[tuple[float, list[float]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cell", choices=["rbp4", "pvalb"])
+    add_config_argument(parser)
+    parser.add_argument("cell")
     args = parser.parse_args()
+    use_config(args.config)
 
     threshold, traces = confirmation_traces(args.cell)
     figure, axis = plt.subplots(figsize=(8, 4.5))
@@ -100,7 +87,7 @@ def main() -> None:
     axis.legend(frameon=False)
     figure.tight_layout()
 
-    destination = RESULTS_DIR / "rheobase"
+    destination = results_dir() / "rheobase"
     destination.mkdir(parents=True, exist_ok=True)
     path = destination / f"{args.cell}_confirmation.png"
     figure.savefig(path, dpi=150)

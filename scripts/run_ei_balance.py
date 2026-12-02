@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import os
 
 import matplotlib
 
@@ -26,11 +25,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-from project_config import RESULTS_DIR, ROOT, model_dir
+from neuron_cell import prepare
+from project_config import add_config_argument, experiment_yaml, results_dir, use_config
 
 
 def load_experiment() -> dict:
-    path = ROOT / "config" / "experiment.yaml"
+    path = experiment_yaml()
     with path.open(encoding="utf-8") as handle:
         return yaml.safe_load(handle)["ei_balance"]
 
@@ -70,22 +70,8 @@ class ConductanceSynapse:
 
 
 def simulate(name: str) -> list[dict]:
-    directory = model_dir(name)
-    os.chdir(directory)
-
-    from allensdk.model.biophys_sim.config import Config
-    from allensdk.model.biophysical.utils import create_utils
-
     settings = load_experiment()
-    description = Config().load(str(directory / "manifest.json"))
-    description.update_data({"axon_type": "stub"}, "biophys")
-    description.fix_unary_sections(
-        ["passive", "axon_morph,", "conditions", "fitting"]
-    )
-    utils = create_utils(description)
-    neuron = utils.h
-    utils.generate_morphology(description.manifest.get_path("MORPHOLOGY"))
-    utils.load_cell_parameters()
+    _description, _utils, neuron = prepare(name)
     neuron.tstop = settings["stop_ms"]
     threshold = settings["spike_threshold_mV"]
     voltage = neuron.Vector().record(neuron.soma[0](0.5)._ref_v)
@@ -156,7 +142,7 @@ def simulate(name: str) -> list[dict]:
 
 
 def save_counts(name: str, rows: list[dict]) -> None:
-    destination = RESULTS_DIR / "ei"
+    destination = results_dir() / "ei"
     destination.mkdir(parents=True, exist_ok=True)
     path = destination / f"{name}_counts.csv"
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -190,7 +176,7 @@ def save_counts(name: str, rows: list[dict]) -> None:
 
 def save_figure(name: str, rows: list[dict]) -> None:
     threshold = load_experiment()["spike_threshold_mV"]
-    destination = RESULTS_DIR / "ei"
+    destination = results_dir() / "ei"
     destination.mkdir(parents=True, exist_ok=True)
     seeds = []
     for row in rows:
@@ -220,8 +206,10 @@ def save_figure(name: str, rows: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cell", choices=["rbp4", "pvalb"])
+    add_config_argument(parser)
+    parser.add_argument("cell")
     args = parser.parse_args()
+    use_config(args.config)
     rows = simulate(args.cell)
     save_counts(args.cell, rows)
     save_figure(args.cell, rows)

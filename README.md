@@ -163,6 +163,10 @@ python scripts/screen_candidate_models.py
 
 That writes `data/selection/mouse_biophysical_candidates.csv`. Every all-active model in this pull also has a perisomatic model, so the table has one row per model rather than one row per neuron.
 
+## Human pair
+
+A second analysis uses two human perisomatic models from the same frontal-lobe donor. The same scripts run that pair when `NEURO_CONFIG` points at `human/config/models.yaml`. Downloads go to `data/human/` and figures to `results/human/`, so the mouse results above stay separate. Commands and the report are in [human/README.md](human/README.md).
+
 ## Layout
 
 | Path | Purpose |
@@ -179,5 +183,8 @@ That writes `data/selection/mouse_biophysical_candidates.csv`. Every all-active 
 | `scripts/run_ei_balance.py` | Replay one event pool at several excitation fractions |
 | `scripts/plot_ei_summary.py` | Plot the three-seed spike counts and write their summary table |
 | `report/assignment13_report.md` | Short report answering all five questions |
+| `human/` | Human config, figures, and report. The scripts are the ones above. |
+| `scripts/neuron_cell.py` | Load either an all-active or a perisomatic model |
+| `scripts/find_rheobase.py` | 1 pA rheobase search for the selected config |
 
 `data/` and `results/` are local outputs.

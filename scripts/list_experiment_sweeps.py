@@ -12,7 +12,7 @@ from collections import Counter
 
 from allensdk.core.nwb_data_set import NwbDataSet
 
-from project_config import experiment_path
+from project_config import add_config_argument, experiment_path, use_config
 
 
 def stimulus_name(metadata: dict) -> str:
@@ -25,8 +25,10 @@ def stimulus_name(metadata: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cell", choices=["rbp4", "pvalb"])
+    add_config_argument(parser)
+    parser.add_argument("cell")
     args = parser.parse_args()
+    use_config(args.config)
 
     path = experiment_path(args.cell)
     if not path.exists():
