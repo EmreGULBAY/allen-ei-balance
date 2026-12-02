@@ -9,7 +9,6 @@ frame as the recorded trace.
 from __future__ import annotations
 
 import argparse
-import os
 
 import matplotlib
 
@@ -18,7 +17,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 from allensdk.core.nwb_data_set import NwbDataSet
 
-from project_config import RESULTS_DIR, cell_record, experiment_path, load_config, model_dir
+from neuron_cell import prepare
+from project_config import (
+    add_config_argument,
+    cell_record,
+    experiment_path,
+    load_config,
+    results_dir,
+    use_config,
+)
 
 
 def count_spikes(voltage_mv: np.ndarray, threshold_mv: float) -> int:
@@ -34,7 +41,8 @@ def count_spikes(voltage_mv: np.ndarray, threshold_mv: float) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cell", choices=["rbp4", "pvalb"])
+    add_config_argument(parser)
+    parser.add_argument("cell")
     parser.add_argument(
         "--sweep",
         type=int,
@@ -42,6 +50,7 @@ def main() -> None:
         help="Sweep number. Defaults to comparison_sweep in config/models.yaml.",
     )
     args = parser.parse_args()
+    use_config(args.config)
 
     record = cell_record(args.cell)
     sweep = args.sweep if args.sweep is not None else record.get("comparison_sweep")
@@ -51,20 +60,7 @@ def main() -> None:
     if not nwb_path.exists():
         raise SystemExit(f"Missing {nwb_path}. Run scripts/download_experiment.py first.")
 
-    directory = model_dir(args.cell)
-    os.chdir(directory)
-    from allensdk.model.biophys_sim.config import Config
-    from allensdk.model.biophysical.utils import create_utils
-
-    description = Config().load(str(directory / "manifest.json"))
-    description.update_data({"axon_type": "stub"}, "biophys")
-    description.fix_unary_sections(
-        ["passive", "axon_morph,", "conditions", "fitting"]
-    )
-    utils = create_utils(description)
-    neuron = utils.h
-    utils.generate_morphology(description.manifest.get_path("MORPHOLOGY"))
-    utils.load_cell_parameters()
+    description, utils, neuron = prepare(args.cell)
     # setup_iclamp converts the recorded current from amperes to nanoamps and
     # plays the whole sweep into the soma.
     utils.setup_iclamp(str(nwb_path), sweep=sweep)
@@ -106,14 +102,15 @@ def main() -> None:
         flush=True,
     )
 
-    output_dir = RESULTS_DIR / "recordings"
+    output_dir = results_dir() / "recordings"
     output_dir.mkdir(parents=True, exist_ok=True)
     figure_path = output_dir / f"{args.cell}_sweep{sweep}_comparison.png"
     figure, axes = plt.subplots(2, 1, sharex=True, figsize=(8, 5))
     axes[0].plot(recorded_time_ms, stimulus_pa, color="black", linewidth=0.8)
     axes[0].set_ylabel("Current (pA)")
     axes[0].set_title(
-        f"{record['line_name']} specimen {record['specimen_id']}, sweep {sweep}"
+        f"{record.get('line_name') or record.get('dendrite_type') or args.cell} "
+        f"specimen {record['specimen_id']}, sweep {sweep}"
     )
     axes[1].plot(recorded_time_ms, recorded_mv, color="black", linewidth=0.6, label="Recorded")
     axes[1].plot(

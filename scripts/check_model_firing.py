@@ -8,15 +8,20 @@ Examples:
     python scripts/check_model_firing.py download rbp4
     python scripts/check_model_firing.py compile rbp4
     python scripts/check_model_firing.py simulate rbp4
+
+The human pair uses the same commands after selecting its config:
+
+    export NEURO_CONFIG=human/config/models.yaml
+    python scripts/check_model_firing.py download spiny
 """
 
 from __future__ import annotations
 
 import argparse
-import os
 import subprocess
 
-from project_config import cell_record, load_config, model_dir
+from neuron_cell import prepare
+from project_config import add_config_argument, cell_record, load_config, model_dir, use_config
 
 
 def download(name: str) -> None:
@@ -43,26 +48,14 @@ def compile_mechanisms(name: str) -> None:
 
 
 def simulate(name: str) -> None:
-    directory = model_dir(name)
-    # The import below loads x86_64/libnrnmech.so from the current directory.
-    os.chdir(directory)
-
-    from allensdk.model.biophys_sim.config import Config
-    from allensdk.model.biophysical.utils import create_utils
-
     settings = load_config()["firing_check"]
-    description = Config().load(str(directory / "manifest.json"))
-    # Newer all-active models were fit with the reconstructed axon replaced by
-    # a 60 um stub of 1 um diameter. The comma in "axon_morph," is the section
-    # name AllenSDK expects.
-    description.update_data({"axon_type": "stub"}, "biophys")
-    description.fix_unary_sections(
-        ["passive", "axon_morph,", "conditions", "fitting"]
-    )
-    utils = create_utils(description)
-    neuron = utils.h
-    utils.generate_morphology(description.manifest.get_path("MORPHOLOGY"))
-    utils.load_cell_parameters()
+    amplitudes = settings.get("amplitudes_nA")
+    if not amplitudes:
+        raise SystemExit(
+            "This config has no firing_check.amplitudes_nA. "
+            "Run scripts/find_rheobase.py for a 1 pA search."
+        )
+    _description, _utils, neuron = prepare(name)
 
     # IClamp.amp is nanoamps. The configured values 0.3–0.7 nA are 300–700 pA.
     stimulus = neuron.IClamp(neuron.soma[0](0.5))
@@ -77,7 +70,7 @@ def simulate(name: str) -> None:
     )
     voltage = neuron.Vector().record(neuron.soma[0](0.5)._ref_v)
     time = neuron.Vector().record(neuron._ref_t)
-    for amplitude in settings["amplitudes_nA"]:
+    for amplitude in amplitudes:
         stimulus.amp = amplitude
         voltage.resize(0)
         time.resize(0)
@@ -111,9 +104,11 @@ def simulate(name: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    add_config_argument(parser)
     parser.add_argument("stage", choices=["download", "compile", "simulate"])
-    parser.add_argument("cell", choices=["rbp4", "pvalb"])
+    parser.add_argument("cell")
     args = parser.parse_args()
+    use_config(args.config)
     {"download": download, "compile": compile_mechanisms, "simulate": simulate}[args.stage](
         args.cell
     )
