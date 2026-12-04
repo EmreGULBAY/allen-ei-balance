@@ -151,9 +151,9 @@ at 100 ms and the run stopped at 1200 ms. Rheobase was the smallest
 current, at 1 pA resolution, that produced at least one spike during
 that pulse.
 
-### 3. How closely was a response shown in the Allen database
+### 3. How closely was a response shown in the Allen database 
 reproduced using its corresponding stimulus? How closely did simulated
-trace or spike count match the displayed response?
+trace or spike count match the displayed response? 
 
 Rodents:
 
@@ -194,7 +194,7 @@ non monotonic. Strong inhibition should suppress plasticity,
 intermediate excitation should favor LTD, and excitation dominant input
 should favor LTP.
 
-# Firing rate.
+#### Firing rate.
 
 As the excitatory share rose from 10% to 100%, Rbp4 firing increased
 from about 4 to 33 spikes/s and Pvalb firing from about 7 to 76
@@ -210,7 +210,7 @@ approximate for two reasons: Protocol frequencies describe presynaptic
 stimulation rather than postsynaptic firing. And the BCM threshold
 slides with recent activity, so its value for these cells is unknown.
 
-# Voltage and NMDA receptors.
+#### Voltage and NMDA receptors.
 
 Inhibition in this experiment acted mainly by shunting, holding the
 membrane near its −75 mV reversal potential. This matters to our study
@@ -225,7 +225,7 @@ relieve the block repeatedly. This model contains no NMDA conductance,
 so this step is inferred from the simulated voltages, not simulated
 directly.
 
-# Calcium.
+#### Calcium.
 
 In a model which accounted for ion influx, the calcium control
 hypothesis would connect these observations to the direction of change.
@@ -238,7 +238,7 @@ calcium. This gives the same prediction as the firing rate: as the
 excitatory share increases, plasticity should first shift toward LTD and
 then toward LTP.
 
-# Cell type.
+#### Cell type.
 
 Under matched nonzero input, Pvalb fired about two to three times faster
 than Rbp4. The same E/I shift would therefore push Pvalb past any fixed
@@ -263,7 +263,7 @@ could go from 0 to dozens of spikes without any change in synaptic
 strength. Two additions are needed: a mechanism that lets weights
 change, and a measurement that detects a lasting change.
 
-# Mechanism.
+#### Mechanism.
 
 Excitatory synapses would need three components:
 
@@ -277,7 +277,7 @@ control models of Shouval et al. (2002) or Graupner and Brunel (2012).
 Plasticity is expressed at dendritic spines, so these synapses should be
 placed on dendrites rather than at the soma.
 
-# Measurement.
+#### Measurement.
 
 A weak, low frequency test input that does not itself induce plasticity
 would establish a baseline EPSP amplitude or initial slope. An induction
@@ -287,7 +287,7 @@ increase would indicate LTP and a persistent decrease would indicate
 LTD. Recording NMDA current and dendritic calcium during induction would
 link any change to the proposed mechanism.
 
-# Controls.
+#### Controls.
 
 Three controls would distinguish plasticity from artifact:
 
@@ -300,7 +300,7 @@ dependence is shown causally rather than by correlation with calcium.
 - An unstimulated second pathway, to confirm input specificity, a
 defining property of LTP (Bliss & Collingridge 1993).
 
-# Application to present experiment.
+#### Application to present experiment.
 
 Repeating the E/I sweep with plastic synaptic weights would test the
 Question 4 prediction directly. The result would be the change in test
