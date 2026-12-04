@@ -142,9 +142,9 @@ Model estimates were:
 
 - 89 pA higher for Pvalb (about 46.8%),
 
-- 41 pA higher for the spiny cell (about 24%),
+- 41 pA lower for the spiny cell (about 24%),
 
-- 166 pA higher for the aspiny cell (about 57%).
+- 166 pA lower for the aspiny cell (about 57%).
 
 The pulse duration was 1 s (1000 ms) for every cell. The current started
 at 100 ms and the run stopped at 1200 ms. Rheobase was the smallest
